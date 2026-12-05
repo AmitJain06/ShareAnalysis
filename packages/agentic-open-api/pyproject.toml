@@ -1,0 +1,17 @@
+[project]
+name = "agentic-open-api"
+version = "0.1.0"
+description = "Reusable sync and async clients for OpenAI-compatible chat APIs."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.66,<3",
+    "python-dotenv>=1.0,<2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentic_open_api"]

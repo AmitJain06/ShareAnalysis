@@ -8,8 +8,11 @@ import nbformat
 from nbclient import NotebookClient
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-NOTEBOOKS = {"share-analysis-demo": PROJECT_ROOT / "notebooks" / "share_analysis_demo.ipynb"}
-CELL_TIMEOUT_SECONDS = 30
+NOTEBOOKS = {
+    "share-analysis-demo": PROJECT_ROOT / "notebooks" / "share_analysis_demo.ipynb",
+    "agentic-open-api-demo": PROJECT_ROOT / "notebooks" / "agentic_open_api_demo.ipynb",
+}
+CELL_TIMEOUT_SECONDS = 120
 _execution_lock = Lock()
 
 

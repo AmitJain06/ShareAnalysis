@@ -51,6 +51,9 @@ share_analysis_api/
     market_data/
         models.py     # NSE NIFTY option database tables
         nse_bhavcopy.py # NSE daily import pipeline
+packages/
+    share-analysis-db/ # Independent PostgreSQL library
+    agentic-open-api/  # Independent OpenAI-compatible chat client
 notebooks/
     share_analysis_demo.ipynb
 tests/
@@ -162,6 +165,15 @@ database routes return HTTP 503 when `DATABASE_URL` is not configured.
 The API project consumes it through the uv workspace, so `uv sync --locked`
 installs it automatically. See its [usage guide](packages/share-analysis-db/README.md)
 for session, transaction, and manager integration examples.
+
+`packages/agentic-open-api` is an independent sync and async client library for
+OpenAI-compatible Chat Completions providers, configured for Gemini by default.
+Set `AGENTIC_API_KEY` and optionally `AGENTIC_PROVIDER`, `AGENTIC_BASE_URL`, and
+`AGENTIC_MODEL` in the environment or local `.env`; the library loads `.env` from
+the process working directory when creating a client. See its
+[usage guide](packages/agentic-open-api/README.md) and
+[example](examples/openai_response.py). The library is available through the uv
+workspace, but the API does not make OpenAI requests until application code uses it.
 
 The connection is configured through `DATABASE_URL`. The local `.env` contains
 the development connection; `.env` is ignored by Git. On a fresh checkout,
