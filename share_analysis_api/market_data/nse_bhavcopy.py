@@ -10,9 +10,10 @@ import time
 import urllib.error
 import urllib.request
 import zipfile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time as datetime_time, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.dialects.postgresql import insert
 
@@ -21,6 +22,8 @@ from share_analysis_api.market_data.models import NiftyOptionBhavcopy, NseBhavco
 
 logger = logging.getLogger("nse_bhavcopy")
 NIFTY_SYMBOL = "NIFTY"
+INDIA_TZ = ZoneInfo("Asia/Kolkata")
+HISTORICAL_EOD_TIME = datetime_time(15, 40, tzinfo=timezone(timedelta(hours=5, minutes=30)))
 ARCHIVE_URL = (
     "https://nsearchives.nseindia.com/content/fo/"
     "BhavCopy_NSE_FO_0_0_0_{date}_F_0000.csv.zip"
@@ -99,6 +102,8 @@ def parse_bhavcopy(content: bytes, expected_date: date) -> list[dict[str, Any]]:
         if not reader.fieldnames or not required.issubset(reader.fieldnames):
             raise InvalidBhavcopyError("NSE CSV does not have the expected UDiFF columns")
         result: list[dict[str, Any]] = []
+        pulled_at = datetime.now(INDIA_TZ)
+        trade_time = pulled_at.timetz() if expected_date >= pulled_at.date() else HISTORICAL_EOD_TIME
         for row in reader:
             if row.get("TckrSymb", "").strip() != NIFTY_SYMBOL:
                 continue
@@ -110,6 +115,7 @@ def parse_bhavcopy(content: bytes, expected_date: date) -> list[dict[str, Any]]:
                 raise InvalidBhavcopyError("NSE report date does not match the requested date")
             item: dict[str, Any] = {
                 "trade_date": trade_date,
+                "trade_time": trade_time,
                 "business_date": date.fromisoformat(row["BizDt"].strip()),
                 "expiry_date": date.fromisoformat(row["XpryDt"].strip()),
                 "actual_expiry_date": date.fromisoformat(row["FininstrmActlXpryDt"].strip())
@@ -123,7 +129,7 @@ def parse_bhavcopy(content: bytes, expected_date: date) -> list[dict[str, Any]]:
                 item[target] = _integer(row.get(source), source)
             for source, target in TEXT_FIELDS.items():
                 item[target] = row.get(source, "").strip() or None
-            item["created_at"] = datetime.now().astimezone()
+            item["created_at"] = pulled_at
             result.append(item)
         return result
     except (zipfile.BadZipFile, UnicodeDecodeError, KeyError, csv.Error) as exc:
@@ -155,7 +161,12 @@ def _persist_day(database: Database, trade_date: date, rows: list[dict[str, Any]
         for start in range(0, len(rows), 500):
             statement = insert(NiftyOptionBhavcopy).values(rows[start : start + 500])
             update_values = {field: getattr(statement.excluded, field) for field in UPSERT_FIELDS}
-            update_values.update({"business_date": statement.excluded.business_date})
+            update_values.update(
+                {
+                    "business_date": statement.excluded.business_date,
+                    "trade_time": statement.excluded.trade_time,
+                }
+            )
             statement = statement.on_conflict_do_update(
                 index_elements=["trade_date", "instrument_id"],
                 set_=update_values,

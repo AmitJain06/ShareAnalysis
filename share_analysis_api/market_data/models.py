@@ -1,9 +1,9 @@
 """Database tables for NSE daily NIFTY option reports."""
 
-from datetime import date, datetime
+from datetime import date, datetime, time
 from decimal import Decimal
 
-from sqlalchemy import BigInteger, Date, DateTime, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import BigInteger, Date, DateTime, Integer, Numeric, String, Time, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from share_analysis_db import Base
@@ -19,6 +19,7 @@ class NiftyOptionBhavcopy(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     trade_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    trade_time: Mapped[time] = mapped_column(Time(timezone=True), nullable=False)
     business_date: Mapped[date] = mapped_column(Date, nullable=False)
     expiry_date: Mapped[date] = mapped_column(Date, nullable=False, index=True)
     actual_expiry_date: Mapped[date | None] = mapped_column(Date)

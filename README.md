@@ -110,13 +110,20 @@ uv run --env-file .env import-nse-nifty-options --from-date $startDate --to-date
 ```
 
 The importer creates `nse_nifty_option_bhavcopy` and `nse_bhavcopy_imports`.
-It stores OHLC, last and previous close, underlying and settlement prices,
+Each row has `trade_date` and timezone-aware `trade_time`. Historical rows are
+assigned the NSE end-of-day snapshot time, 15:40 IST; for a report imported on
+the current IST date, `trade_time` records when the data was pulled. It also
+stores OHLC, last and previous close, underlying and settlement prices,
 strike and expiry, traded volume and value, transaction count, open interest,
 instrument identifiers, lot size, and the remaining source metadata. Rows are
 upserted by trade date and instrument ID, so rerunning the command safely fills
 gaps and refreshes existing days. Dates with no NSE report (weekends/holidays)
 are skipped. If NSE or the network is unavailable, the importer stops and logs
 which date failed; resume by rerunning it.
+
+Existing database setup: apply `migrations/001_add_nifty_option_trade_time.sql`
+once to set the existing backfill rows to 15:40 IST. New databases get this
+column automatically when the importer creates its tables.
 
 This source is daily end-of-day data and does not include 15-minute candles or
 historical bid/ask/Greeks. The importer only stores NIFTY CE/PE option rows from
