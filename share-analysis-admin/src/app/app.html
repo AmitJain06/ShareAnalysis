@@ -1,0 +1,46 @@
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" routerLink="/" aria-label="Share Analysis home">
+      <span class="brand-mark">S</span>
+      <span class="brand-name">share<span>analysis</span></span>
+      <span class="brand-divider"></span>
+      <span class="brand-console">ADMIN</span>
+    </a>
+
+    <nav class="top-nav" aria-label="Main navigation">
+      @for (item of navigation; track item.path) {
+        <a class="nav-link" [routerLink]="item.path" routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: item.path === '/' }">
+          @switch (item.icon) {
+            @case ('home') { <svg data-p-icon="home" size="16" aria-hidden="true"></svg> }
+            @case ('chart-bar') { <svg data-p-icon="chart-bar" size="16" aria-hidden="true"></svg> }
+            @case ('file') { <svg data-p-icon="file" size="16" aria-hidden="true"></svg> }
+            @case ('database') { <svg data-p-icon="database" size="16" aria-hidden="true"></svg> }
+          }
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="topbar-actions">
+      <span class="connection-pill"><span class="connection-dot"></span> API connected</span>
+      <button pButton class="icon-button" type="button" aria-label="Notifications">
+        <svg data-p-icon="bell" size="18" aria-hidden="true"></svg><span class="notification-dot"></span>
+      </button>
+      <button class="profile-button" type="button" aria-label="Admin profile">
+        <span class="avatar">AJ</span>
+        <span class="profile-copy"><strong>Admin</strong><small>Workspace owner</small></span>
+        <svg data-p-icon="chevron-down" size="14" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-content"><router-outlet /></main>
+
+  <footer class="app-footer">
+    <span>Share Analysis Admin</span><span class="footer-separator">•</span>
+    <span>Market data workspace</span><span class="footer-spacer"></span>
+    <span class="footer-status"><span class="connection-dot"></span> All systems operational</span>
+    <span>v0.1.0</span>
+  </footer>
+</div>

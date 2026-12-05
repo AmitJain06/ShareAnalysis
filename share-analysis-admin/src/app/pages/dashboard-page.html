@@ -1,0 +1,91 @@
+<section class="dashboard">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> MARKET OPERATIONS</div>
+      <h1>Good morning, Admin <span class="wave">✳</span></h1>
+      <p class="heading-copy">Here’s what’s happening across your market data workspace.</p>
+    </div>
+    <div class="heading-actions">
+      <span class="today-label"><svg data-p-icon="calendar" size="15" aria-hidden="true"></svg>{{ today }}</span>
+      <button pButton class="secondary-button" type="button"><svg data-p-icon="download" size="15"></svg><span>Export</span></button>
+      <button pButton class="primary-button" type="button"><svg data-p-icon="refresh" size="15"></svg><span>Refresh data</span></button>
+    </div>
+  </div>
+
+  <div class="preview-banner">
+    <span class="preview-indicator"></span>
+    <span><strong>Preview dashboard</strong> — figures below are sample values while API data wiring is in progress.</span>
+    <span class="preview-spacer"></span><span class="preview-version">WORKSPACE OVERVIEW</span>
+  </div>
+
+  <div class="metric-grid">
+    <article class="metric-card">
+      <div class="metric-topline"><span>NIFTY 50</span><span class="metric-icon blue"><svg data-p-icon="chart-bar" size="16"></svg></span></div>
+      <div class="metric-value">24,786.45</div>
+      <div class="metric-bottom"><span class="metric-change positive"><svg data-p-icon="arrow-up-right" size="13"></svg> 0.82%</span><span>vs previous close</span></div>
+      <div class="metric-sparkline spark-blue"><svg viewBox="0 0 120 34" preserveAspectRatio="none"><path d="M0 27 C12 25 14 18 25 21 S39 27 48 17 S62 20 71 13 S85 16 95 7 S108 10 120 3"/><path class="spark-fill" d="M0 27 C12 25 14 18 25 21 S39 27 48 17 S62 20 71 13 S85 16 95 7 S108 10 120 3 V34 H0 Z"/></svg></div>
+    </article>
+    <article class="metric-card">
+      <div class="metric-topline"><span>OPTION SNAPSHOTS</span><span class="metric-icon violet"><svg data-p-icon="database" size="16"></svg></span></div>
+      <div class="metric-value">1,248,630</div>
+      <div class="metric-bottom"><span class="metric-change positive">+8.4%</span><span>records stored</span></div>
+      <div class="metric-sparkline spark-violet"><svg viewBox="0 0 120 34" preserveAspectRatio="none"><path d="M0 28 C12 24 15 26 24 19 S38 21 49 16 S63 20 72 11 S83 16 94 8 S108 11 120 2"/><path class="spark-fill" d="M0 28 C12 24 15 26 24 19 S38 21 49 16 S63 20 72 11 S83 16 94 8 S108 11 120 2 V34 H0 Z"/></svg></div>
+    </article>
+    <article class="metric-card">
+      <div class="metric-topline"><span>DATA COVERAGE</span><span class="metric-icon green"><svg data-p-icon="sparkles" size="16"></svg></span></div>
+      <div class="metric-value">98.6<span class="metric-unit">%</span></div>
+      <div class="metric-bottom"><span class="metric-change positive">+2.1%</span><span>this month</span></div>
+      <div class="coverage-track"><span></span></div>
+    </article>
+    <article class="metric-card">
+      <div class="metric-topline"><span>NEXT EXPIRY</span><span class="metric-icon amber"><svg data-p-icon="calendar" size="16"></svg></span></div>
+      <div class="metric-value date-value">11 <span>DEC</span></div>
+      <div class="metric-bottom"><span class="expiry-chip">WEEKLY</span><span>5 days remaining</span></div>
+      <div class="expiry-line"><span class="expiry-progress"></span></div>
+    </article>
+  </div>
+
+  <div class="content-grid">
+    <section class="panel market-panel">
+      <div class="panel-heading">
+        <div><div class="panel-title-row"><h2>Market overview</h2><span class="live-indicator"><i></i> LIVE</span></div><p>NIFTY 50 · Index performance</p></div>
+        <div class="range-tabs"><button class="selected" type="button">1D</button><button type="button">1W</button><button type="button">1M</button><button type="button">1Y</button></div>
+      </div>
+      <div class="chart-legend"><span class="legend-dot"></span> NIFTY 50 <strong>24,786.45</strong><span class="metric-change positive">+0.82%</span></div>
+      <div class="chart-wrap">
+        <div class="chart-y-labels"><span>24,900</span><span>24,800</span><span>24,700</span><span>24,600</span></div>
+        <svg class="market-chart" viewBox="0 0 740 230" preserveAspectRatio="none" role="img" aria-label="Sample intraday NIFTY 50 chart">
+          <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#547ad5" stop-opacity=".19"/><stop offset="100%" stop-color="#547ad5" stop-opacity="0"/></linearGradient></defs>
+          <path class="chart-gridline" d="M0 24 H740 M0 82 H740 M0 140 H740 M0 198 H740"/>
+          <path class="chart-area" d="M0 151 C28 145 39 161 67 143 S105 128 132 138 S169 100 196 112 S225 137 254 109 S291 91 320 106 S355 79 385 92 S418 63 447 78 S478 56 508 71 S542 47 571 62 S601 43 629 56 S659 36 688 46 S718 22 740 30 V230 H0 Z"/>
+          <path class="chart-line" d="M0 151 C28 145 39 161 67 143 S105 128 132 138 S169 100 196 112 S225 137 254 109 S291 91 320 106 S355 79 385 92 S418 63 447 78 S478 56 508 71 S542 47 571 62 S601 43 629 56 S659 36 688 46 S718 22 740 30"/>
+          <circle cx="740" cy="30" r="5" class="chart-end"/>
+        </svg>
+      </div>
+      <div class="chart-x-labels"><span>9:15 AM</span><span>10:30 AM</span><span>12:00 PM</span><span>1:30 PM</span><span>3:30 PM</span></div>
+    </section>
+
+    <section class="panel activity-panel">
+      <div class="panel-heading">
+        <div><h2>Recent activity</h2><p>Latest workspace events</p></div>
+        <button class="text-action" type="button">View all <span>→</span></button>
+      </div>
+      <div class="activity-list">
+        <article class="activity-item"><span class="activity-icon import"><svg data-p-icon="database" size="15"></svg></span><div class="activity-copy"><strong>Bhavcopy import completed</strong><span>NIFTY 50 · 2,418 records</span></div><div class="activity-meta"><span class="activity-status success">Complete</span><small>10 min ago</small></div></article>
+        <article class="activity-item"><span class="activity-icon notebook"><svg data-p-icon="file" size="15"></svg></span><div class="activity-copy"><strong>Notebook execution finished</strong><span>agentic_open_api_demo</span></div><div class="activity-meta"><span class="activity-status success">Complete</span><small>32 min ago</small></div></article>
+        <article class="activity-item"><span class="activity-icon options"><svg data-p-icon="chart-bar" size="15"></svg></span><div class="activity-copy"><strong>Option chain snapshot saved</strong><span>Expiry · 11 Dec 2026</span></div><div class="activity-meta"><span class="activity-status success">Complete</span><small>1 hr ago</small></div></article>
+        <article class="activity-item"><span class="activity-icon schedule"><svg data-p-icon="clock" size="15"></svg></span><div class="activity-copy"><strong>Daily import scheduled</strong><span>Next run · 3:45 PM</span></div><div class="activity-meta"><span class="activity-status queued">Scheduled</span><small>Today</small></div></article>
+      </div>
+      <button pButton class="activity-link" type="button"><span>Open activity log</span><span>→</span></button>
+    </section>
+  </div>
+
+  <section class="quick-actions">
+    <div class="quick-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> SHORTCUTS</div><h2>Quick actions</h2></div><span>Jump back into your workflow</span></div>
+    <div class="quick-grid">
+      <a routerLink="/options" class="quick-card"><span class="quick-icon blue"><svg data-p-icon="chart-bar" size="18"></svg></span><span><strong>View option chain</strong><small>Browse expiries and strikes</small></span><span class="quick-arrow">↗</span></a>
+      <a routerLink="/notebooks" class="quick-card"><span class="quick-icon violet"><svg data-p-icon="file" size="18"></svg></span><span><strong>Run a notebook</strong><small>Execute an analysis workflow</small></span><span class="quick-arrow">↗</span></a>
+      <a routerLink="/imports" class="quick-card"><span class="quick-icon green"><svg data-p-icon="database" size="18"></svg></span><span><strong>Import market data</strong><small>Load the latest bhavcopy</small></span><span class="quick-arrow">↗</span></a>
+    </div>
+  </section>
+</section>

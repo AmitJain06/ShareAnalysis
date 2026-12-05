@@ -1,0 +1,91 @@
+<section class="options-page">
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> MARKET DATA</div>
+      <div class="title-line"><h1>NIFTY 50 option chain</h1><span class="symbol-chip">NSE · NIFTY</span></div>
+      <p class="heading-copy">Latest saved daily snapshot across all available strikes.</p>
+    </div>
+    <div class="spot-card">
+      <span class="spot-label">NIFTY 50 SPOT</span>
+      <strong>{{ spotPrice() ? formatNumber(spotPrice()) : '—' }}</strong>
+      <span class="spot-source">Underlying value in selected snapshot</span>
+    </div>
+  </div>
+
+  <div class="chain-toolbar">
+    <div class="toolbar-main">
+      <label for="expiry-select"><svg data-p-icon="calendar" size="16" aria-hidden="true"></svg> Expiry</label>
+      <select id="expiry-select" [value]="selectedExpiry()" [disabled]="loadingExpiries() || expiries().length === 0"
+              (change)="onExpiryChange($any($event.target).value)">
+        @if (loadingExpiries()) { <option value="">Loading expiries…</option> }
+        @else if (!expiries().length) { <option value="">No saved expiries</option> }
+        @else {
+          @for (expiry of expiries(); track expiry) {
+            <option [value]="expiry">{{ formatExpiry(expiry) }}</option>
+          }
+        }
+      </select>
+      <span class="expiry-count">{{ expiries().length }} expiries</span>
+    </div>
+    <div class="toolbar-meta">
+      @if (snapshot(); as chain) {
+        <span class="snapshot-meta"><span class="snapshot-dot"></span> Snapshot {{ formatExpiry(chain.snapshot_date) }} · {{ chain.snapshot_time.slice(0, 5) }}</span>
+        <span class="meta-divider"></span>
+        <span class="strike-count">{{ chain.strikes.length }} strikes</span>
+      }
+      <button pButton class="refresh-button" type="button" [disabled]="loadingChain() || !selectedExpiry()" (click)="refreshChain()" aria-label="Refresh option chain">
+        <svg data-p-icon="refresh" size="15" [class.spinning]="loadingChain()" aria-hidden="true"></svg>
+        <span>Refresh</span>
+      </button>
+    </div>
+  </div>
+
+  @if (error()) {
+    <div class="state-card error-card" role="alert">
+      <span class="state-icon error-icon">!</span>
+      <div><strong>{{ error() }}</strong><p>Make sure PostgreSQL has option records for one of the listed expiries.</p></div>
+      <button pButton class="retry-button" type="button" (click)="loadExpiries()">Retry</button>
+    </div>
+  } @else if (loadingChain() || loadingExpiries()) {
+    <div class="state-card loading-card"><span class="loader"></span><strong>{{ loadingExpiries() ? 'Loading expiries' : 'Loading option chain' }}</strong><p>Fetching the latest saved market snapshot…</p></div>
+  } @else if (!expiries().length) {
+    <div class="state-card"><span class="state-icon">⌁</span><strong>No expiries found</strong><p>The API did not return any NIFTY 50 expiries in the current window.</p></div>
+  } @else if (!snapshot()) {
+    <div class="state-card"><span class="state-icon">⌁</span><strong>No snapshot for this expiry</strong><p>There are no saved option records for {{ formatExpiry(selectedExpiry()) }}.</p></div>
+  } @else {
+    <div class="chain-note"><span class="call-note-swatch"></span> Calls below ATM <span class="note-dot"></span> ATM strike <span class="put-note-swatch"></span> Puts above ATM <span class="note-source">Data source: {{ snapshot()!.data_source }}</span></div>
+    <div class="table-shell">
+      <div class="table-scroll" #tableScroll>
+        <table class="option-table">
+          <thead>
+            <tr class="group-head">
+              <th class="calls-group" colspan="4"><span>CALLS</span><small>CE</small></th>
+              <th class="strike-group" rowspan="2">STRIKE<br>PRICE</th>
+              <th class="puts-group" colspan="4"><small>PE</small><span>PUTS</span></th>
+            </tr>
+            <tr class="column-head">
+              <th title="Open interest in contracts">OI <small>(contracts)</small></th><th>CHG OI</th><th>VOLUME</th><th>LTP</th>
+              <th>LTP</th><th>VOLUME</th><th>CHG OI</th><th title="Open interest in contracts">OI <small>(contracts)</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of snapshot()!.strikes; track row.strike_price) {
+              <tr [class.atm-row]="isAtm(row)" [class.call-side-row]="isBelowAtm(row)" [class.put-side-row]="isAboveAtm(row)">
+                <td class="oi-cell call-cell" [title]="titleNumber(row.call?.open_interest)"><span class="oi-bar call-bar" [style.width.%]="oiWidth(row.call?.open_interest)"></span><span class="oi-value">{{ formatCompact(row.call?.open_interest) }}</span></td>
+                <td class="call-cell" [class.positive]="(row.call?.change_in_open_interest ?? 0) > 0" [class.negative]="(row.call?.change_in_open_interest ?? 0) < 0">{{ signedNumber(row.call?.change_in_open_interest) }}</td>
+                <td class="call-cell">{{ formatCompact(row.call?.traded_volume) }}</td>
+                <td class="call-cell price-cell">{{ price(row.call) }}</td>
+                <td class="strike-cell"><span>{{ formatNumber(row.strike_price) }}</span>@if (isAtm(row)) { <small>ATM</small> }</td>
+                <td class="put-cell price-cell">{{ price(row.put) }}</td>
+                <td class="put-cell">{{ formatCompact(row.put?.traded_volume) }}</td>
+                <td class="put-cell" [class.positive]="(row.put?.change_in_open_interest ?? 0) > 0" [class.negative]="(row.put?.change_in_open_interest ?? 0) < 0">{{ signedNumber(row.put?.change_in_open_interest) }}</td>
+                <td class="oi-cell put-cell" [title]="titleNumber(row.put?.open_interest)"><span class="oi-bar put-bar" [style.width.%]="oiWidth(row.put?.open_interest)"></span><span class="oi-value">{{ formatCompact(row.put?.open_interest) }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer"><span>{{ snapshot()!.strikes.length }} strike prices</span><span>Snapshot time is shown in exchange local time</span></div>
+    </div>
+  }
+</section>

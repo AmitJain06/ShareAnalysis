@@ -34,6 +34,27 @@ To run without development reload:
 uv run uvicorn share_analysis_api.main:app --host 127.0.0.1 --port 8000
 ```
 
+## Admin web app
+
+The Angular/PrimeNG admin UI lives in `share-analysis-admin/`. It uses a
+responsive top navigation bar without a sidebar. Start the API from the repo
+root first:
+
+```powershell
+uv run --env-file .env uvicorn share_analysis_api.main:app --reload
+```
+
+Then start the UI in a second terminal:
+
+```powershell
+cd share-analysis-admin
+npm install
+npm start
+```
+
+Open http://localhost:4200. The overview values are sample data until the UI is
+connected to the API. See [the admin app guide](share-analysis-admin/README.md).
+
 ## Project structure
 
 ```text
@@ -54,6 +75,7 @@ share_analysis_api/
 packages/
     share-analysis-db/ # Independent PostgreSQL library
     agentic-open-api/  # Independent OpenAI-compatible chat client
+share-analysis-admin/ # Angular and PrimeNG admin UI
 notebooks/
     share_analysis_demo.ipynb
 tests/

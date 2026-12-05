@@ -4,7 +4,7 @@ from calendar import monthrange
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import distinct, func, select
+from sqlalchemy import func, select
 
 from share_analysis_api.market_data.models import NiftyOptionBhavcopy
 from share_analysis_db import Database
@@ -25,7 +25,7 @@ def get_expiries(database: Database, today: date, months_ahead: int = 3) -> list
     with database.session() as session:
         return list(
             session.scalars(
-                select(distinct(NiftyOptionBhavcopy.expiry_date))
+                select(NiftyOptionBhavcopy.expiry_date).distinct()
                 .where(
                     NiftyOptionBhavcopy.expiry_date >= today,
                     NiftyOptionBhavcopy.expiry_date <= through_date,
