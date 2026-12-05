@@ -97,6 +97,32 @@ Run the HTTP integration checks (these start real Python notebook kernels):
 uv run python -m unittest discover -s tests -v
 ```
 
+## Import NSE daily NIFTY options
+
+The NSE F&O UDiFF bhavcopy has one end-of-day row for each listed NIFTY option
+contract. Import every available report from the previous year (all strikes and
+expiries) into PostgreSQL:
+
+```powershell
+$endDate = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd')
+$startDate = (Get-Date).AddYears(-1).ToString('yyyy-MM-dd')
+uv run --env-file .env import-nse-nifty-options --from-date $startDate --to-date $endDate --skip-imported
+```
+
+The importer creates `nse_nifty_option_bhavcopy` and `nse_bhavcopy_imports`.
+It stores OHLC, last and previous close, underlying and settlement prices,
+strike and expiry, traded volume and value, transaction count, open interest,
+instrument identifiers, lot size, and the remaining source metadata. Rows are
+upserted by trade date and instrument ID, so rerunning the command safely fills
+gaps and refreshes existing days. Dates with no NSE report (weekends/holidays)
+are skipped. If NSE or the network is unavailable, the importer stops and logs
+which date failed; resume by rerunning it.
+
+This source is daily end-of-day data and does not include 15-minute candles or
+historical bid/ask/Greeks. The importer only stores NIFTY CE/PE option rows from
+the NSE F&O report. NSE report archive naming follows its published daily F&O
+UDiFF bhavcopy listings at [NSE All Reports](https://www.nseindia.com/all-reports-derivatives).
+
 ## Dependencies
 
 ### Independent PostgreSQL library
