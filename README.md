@@ -22,6 +22,8 @@ The server runs at http://127.0.0.1:8000. Stop it with Ctrl+C.
 - `GET /health` — liveness response: `{"status": "ok"}`
 - `GET /notebooks` — registered notebook IDs
 - `POST /notebooks/share-analysis-demo/run` — execute the sample notebook
+- `GET /options/expiries` — stored NIFTY expiries from today through the next 3 calendar months
+- `GET /options/chain/{expiry_date}` — latest stored daily option chain grouped by strike
 - `/docs` — interactive Swagger documentation
 - `/redoc` — alternative API documentation
 - `/openapi.json` — OpenAPI schema
@@ -45,6 +47,10 @@ share_analysis_api/
     services/
         __init__.py
         notebooks.py  # Registered notebook execution
+        options.py    # Expiry and option-chain DB queries
+    market_data/
+        models.py     # NSE NIFTY option database tables
+        nse_bhavcopy.py # NSE daily import pipeline
 notebooks/
     share_analysis_demo.ipynb
 tests/
@@ -129,6 +135,23 @@ This source is daily end-of-day data and does not include 15-minute candles or
 historical bid/ask/Greeks. The importer only stores NIFTY CE/PE option rows from
 the NSE F&O report. NSE report archive naming follows its published daily F&O
 UDiFF bhavcopy listings at [NSE All Reports](https://www.nseindia.com/all-reports-derivatives).
+
+## Option chain API
+
+Start the API with database configuration loaded:
+
+```powershell
+uv run --env-file .env uvicorn share_analysis_api.main:app --reload
+```
+
+`GET /options/expiries` lists expiry dates available in the database from today
+through three calendar months ahead. The optional `months_ahead` query parameter
+accepts 1–12 and defaults to 3. `GET /options/chain/2026-12-10` returns the
+latest saved daily snapshot for that expiry, with call and put records grouped
+at each strike and the `snapshot_date` and `snapshot_time`. The snapshot time is
+15:40 IST for the historical backfill, and is the import time for a same-day
+report. The chain endpoint returns HTTP 404 if no rows exist for the expiry;
+database routes return HTTP 503 when `DATABASE_URL` is not configured.
 
 ## Dependencies
 
