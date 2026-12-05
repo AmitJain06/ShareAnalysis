@@ -99,6 +99,44 @@ uv run python -m unittest discover -s tests -v
 
 ## Dependencies
 
+### Independent PostgreSQL library
+
+`packages/share-analysis-db` is a separate installable library, exposed as
+`share_analysis_db`. It depends on SQLAlchemy and psycopg, with no FastAPI imports.
+The API project consumes it through the uv workspace, so `uv sync --locked`
+installs it automatically. See its [usage guide](packages/share-analysis-db/README.md)
+for session, transaction, and manager integration examples.
+
+The connection is configured through `DATABASE_URL`. The local `.env` contains
+the development connection; `.env` is ignored by Git. On a fresh checkout,
+copy `.env.example` to `.env` and set the password. The trailing backslash from
+the supplied URL is not part of the database name.
+
+Run the standalone manager example:
+
+```powershell
+uv run --env-file .env python examples/database_manager.py
+```
+
+It performs a read-only connection check and prints the current database name.
+The library does not create the database or modify its schema. API startup does
+not require PostgreSQL; managers receive a `Database` object through their
+constructor. Load `.env` explicitly when running a process that uses the database:
+
+```powershell
+uv run --env-file .env uvicorn share_analysis_api.main:app --reload
+```
+
+Run library tests (includes a read-only PostgreSQL check when `.env` is loaded):
+
+```powershell
+uv run --env-file .env python -m unittest discover -s packages/share-analysis-db/tests -v
+```
+
+Omit `--env-file .env` to run the unit tests without local database configuration.
+
+### Add dependencies
+
 ```powershell
 uv add package-name
 uv add --dev package-name
